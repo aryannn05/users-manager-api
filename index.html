@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        /* FORM STYLES */
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: 0 auto 30px auto;
+        }
+
+        .form-container h2 {
+            margin-bottom: 20px;
+            color: #444;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        /* TABLE STYLES */
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .table-container h2 {
+            margin-bottom: 20px;
+            color: #444;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .success {
+            color: green;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>👥 Users Manager</h1>
+
+    <!-- ADD USER FORM -->
+    <div class="form-container">
+        <h2>Add New User</h2>
+        <input type="text" id="name" placeholder="Name" />
+        <input type="number" id="age" placeholder="Age" />
+        <input type="text" id="city" placeholder="City" />
+        <button onclick="addUser()">Add User</button>
+        <p class="success" id="successMsg"></p>
+    </div>
+
+    <!-- USERS TABLE -->
+    <div class="table-container">
+        <h2>All Users</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>City</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable">
+                <!-- Data loads here from API -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000"
+
+        // GET — Load all users from API
+        async function loadUsers() {
+            const response = await fetch(`${API}/users`)
+            const users = await response.json()
+
+            const table = document.getElementById("usersTable")
+            table.innerHTML = ""
+
+            users.forEach(user => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.age}</td>
+                        <td>${user.city}</td>
+                    </tr>
+                `
+            })
+        }
+
+        // POST — Add new user to API
+        async function addUser() {
+            const name = document.getElementById("name").value
+            const age = document.getElementById("age").value
+            const city = document.getElementById("city").value
+
+            const response = await fetch(`${API}/users`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, age: parseInt(age), city })
+            })
+
+            if (response.ok) {
+                document.getElementById("successMsg").innerText = "✅ User added successfully!"
+                document.getElementById("name").value = ""
+                document.getElementById("age").value = ""
+                document.getElementById("city").value = ""
+                loadUsers() // refresh table
+            }
+        }
+
+        // Load users when page opens
+        loadUsers()
+    </script>
+
+</body>
+</html>
